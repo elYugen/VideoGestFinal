@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // URLs en français : /bibliotheque/nouvelle, /bibliotheque/{video}/modifier.
+        Route::resourceVerbs(['create' => 'nouvelle', 'edit' => 'modifier']);
     }
 }

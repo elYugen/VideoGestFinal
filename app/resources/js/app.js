@@ -1,4 +1,8 @@
 import Alpine from 'alpinejs';
+import { autosize, videoPicker } from './library';
+
+Alpine.data('videoPicker', videoPicker);
+Alpine.directive('autosize', (el) => autosize(el));
 
 /**
  * Thème : sombre par défaut. La classe est déjà posée par le script inline du <head>

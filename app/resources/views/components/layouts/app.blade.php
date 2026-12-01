@@ -41,7 +41,7 @@
                 <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Contenus</p>
                 <div class="space-y-0.5">
                     <x-nav-link icon="bulb">Idées & scripts</x-nav-link>
-                    <x-nav-link icon="film">Bibliothèque</x-nav-link>
+                    <x-nav-link :href="route('library.index')" icon="film" :active="request()->routeIs('library.*')">Bibliothèque</x-nav-link>
                     <x-nav-link icon="calendar">Calendrier</x-nav-link>
                 </div>
             </div>

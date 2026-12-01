@@ -19,4 +19,14 @@ enum ProductionStatus: string
             self::Ready => 'Prête',
         };
     }
+
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Idea => 'neutral',
+            self::ToPrepare => 'warning',
+            self::Editing => 'accent',
+            self::Ready => 'success',
+        };
+    }
 }

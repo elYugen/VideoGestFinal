@@ -30,4 +30,15 @@ enum PlanningStatus: string
             self::Cancelled => 'Annulée',
         };
     }
+
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Idea, self::ToPrepare => 'neutral',
+            self::Editing => 'warning',
+            self::Ready, self::Scheduled => 'accent',
+            self::Published => 'success',
+            self::Cancelled => 'danger',
+        };
+    }
 }

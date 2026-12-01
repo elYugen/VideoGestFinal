@@ -2,6 +2,12 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Library\FolderController;
+use App\Http\Controllers\Library\MediaFileController;
+use App\Http\Controllers\Library\TrashController;
+use App\Http\Controllers\Library\VideoArchiveController;
+use App\Http\Controllers\Library\VideoController;
+use App\Http\Controllers\Library\VideoPlatformController;
 use App\Http\Controllers\SocialAccountController;
 use App\Http\Controllers\SyncLogController;
 use Illuminate\Support\Facades\Route;
@@ -20,4 +26,28 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/historique', [SyncLogController::class, 'index'])->name('sync-logs');
         Route::post('/{account}/deconnexion', [SocialAccountController::class, 'disconnect'])->name('disconnect');
     });
+
+    Route::prefix('bibliotheque')->name('library.')->group(function (): void {
+        Route::get('/corbeille', [TrashController::class, 'index'])->name('trash');
+        Route::post('/corbeille/{video}/restauration', [TrashController::class, 'restore'])->withTrashed()->name('restore');
+        Route::delete('/corbeille/{video}', [TrashController::class, 'destroy'])->withTrashed()->name('force-delete');
+
+        Route::post('/dossiers', [FolderController::class, 'store'])->name('folders.store');
+        Route::put('/dossiers/{folder}', [FolderController::class, 'update'])->name('folders.update');
+        Route::delete('/dossiers/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
+
+        Route::get('/fichiers/{mediaFile}', [MediaFileController::class, 'show'])->name('media.show');
+        Route::delete('/fichiers/{mediaFile}', [MediaFileController::class, 'destroy'])->name('media.destroy');
+
+        Route::post('/{video}/archive', [VideoArchiveController::class, 'store'])->name('archive');
+        Route::delete('/{video}/archive', [VideoArchiveController::class, 'destroy'])->name('unarchive');
+
+        Route::post('/{video}/plateformes', [VideoPlatformController::class, 'store'])->name('variants.store');
+        Route::put('/plateformes/{variant}', [VideoPlatformController::class, 'update'])->name('variants.update');
+        Route::delete('/plateformes/{variant}', [VideoPlatformController::class, 'destroy'])->name('variants.destroy');
+    });
+
+    Route::resource('bibliotheque', VideoController::class)
+        ->parameters(['bibliotheque' => 'video'])
+        ->names('library');
 });

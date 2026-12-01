@@ -38,6 +38,18 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Bibliothèque CreatorOS : vidéos et miniatures. Privé (servi uniquement via un contrôleur authentifié).
+         * LIBRARY_STORAGE_PATH permet de pointer vers un disque externe, sans changer le code.
+         */
+        'library' => [
+            'driver' => 'local',
+            'root' => env('LIBRARY_STORAGE_PATH', storage_path('app/library')),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

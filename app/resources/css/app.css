@@ -97,6 +97,27 @@
     }
 }
 
+/* Champs de formulaire et boutons : un seul style pour toute l'application. */
+@utility field-control {
+    @apply block w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-ink-subtle focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+
+@utility btn-primary {
+    @apply btn bg-accent text-accent-ink hover:brightness-110;
+}
+
+@utility btn-secondary {
+    @apply btn border border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink;
+}
+
+@utility btn-danger {
+    @apply btn border border-danger/30 bg-danger/10 text-danger hover:bg-danger/15;
+}
+
 @utility numeric {
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;

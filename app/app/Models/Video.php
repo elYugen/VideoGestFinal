@@ -44,13 +44,13 @@ class Video extends Model
     /** @return HasOne<MediaFile, $this> */
     public function sourceFile(): HasOne
     {
-        return $this->hasOne(MediaFile::class)->where('role', MediaRole::Source)->latestOfMany();
+        return $this->hasOne(MediaFile::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('role', MediaRole::Source));
     }
 
     /** @return HasOne<MediaFile, $this> */
     public function thumbnail(): HasOne
     {
-        return $this->hasOne(MediaFile::class)->where('role', MediaRole::Thumbnail)->latestOfMany();
+        return $this->hasOne(MediaFile::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('role', MediaRole::Thumbnail));
     }
 
     /**
