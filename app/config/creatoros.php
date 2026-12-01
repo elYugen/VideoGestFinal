@@ -22,4 +22,18 @@ return [
         'per_page' => 24,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Idées & scripts
+    |--------------------------------------------------------------------------
+    |
+    | Débit de parole utilisé pour estimer la durée d'un script lu à voix haute.
+    |
+    */
+
+    'ideas' => [
+        'words_per_minute' => 150,
+        'per_page' => 30,
+    ],
+
 ];

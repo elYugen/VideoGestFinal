@@ -18,4 +18,24 @@ enum IdeaStatus: string
             self::Discarded => 'Abandonnée',
         };
     }
+
+    public function tone(): string
+    {
+        return match ($this) {
+            self::New => 'accent',
+            self::InProgress => 'warning',
+            self::Converted => 'success',
+            self::Discarded => 'neutral',
+        };
+    }
+
+    /**
+     * Statuts que l'on peut choisir à la main ; « Transformée » est posé par la conversion en vidéo.
+     *
+     * @return list<self>
+     */
+    public static function selectable(): array
+    {
+        return [self::New, self::InProgress, self::Discarded];
+    }
 }

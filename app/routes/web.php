@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Ideas\ContentIdeaController;
+use App\Http\Controllers\Ideas\IdeaConversionController;
 use App\Http\Controllers\Library\FolderController;
 use App\Http\Controllers\Library\MediaFileController;
 use App\Http\Controllers\Library\TrashController;
@@ -46,6 +48,11 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/plateformes/{variant}', [VideoPlatformController::class, 'update'])->name('variants.update');
         Route::delete('/plateformes/{variant}', [VideoPlatformController::class, 'destroy'])->name('variants.destroy');
     });
+
+    Route::post('/idees/{idea}/video', IdeaConversionController::class)->name('ideas.convert');
+    Route::resource('idees', ContentIdeaController::class)
+        ->parameters(['idees' => 'idea'])
+        ->names('ideas');
 
     Route::resource('bibliotheque', VideoController::class)
         ->parameters(['bibliotheque' => 'video'])

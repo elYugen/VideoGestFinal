@@ -29,6 +29,17 @@ class LibraryTaxonomy
         $relation->sync($ids);
     }
 
+    /** Catégorie unique (idées) : retrouvée par son slug ou créée. */
+    public function resolveCategory(?string $input): ?int
+    {
+        $name = $this->splitList($input)[0] ?? null;
+
+        return $name === null ? null : Category::query()->firstOrCreate(
+            ['slug' => Str::slug($name)],
+            ['name' => $name],
+        )->id;
+    }
+
     /**
      * @param  BelongsToMany<Tag, *>  $relation
      */

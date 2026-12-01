@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\IdeaPriority;
 use App\Enums\IdeaStatus;
 use App\Models\ContentIdea;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -24,7 +25,7 @@ class ContentIdeaFactory extends Factory
             'title_options' => [fake()->sentence(4), fake()->sentence(4)],
             'description' => fake()->paragraph(),
             'script' => fake()->paragraphs(3, true),
-            'priority' => fake()->numberBetween(1, 3),
+            'priority' => fake()->randomElement(IdeaPriority::cases()),
             'status' => IdeaStatus::New,
         ];
     }
