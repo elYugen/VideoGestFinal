@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppendOnly;
+use Database\Factories\AccountSnapshotFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['social_account_id', 'captured_at', 'followers_count', 'following_count', 'media_count', 'total_views', 'total_likes'])]
 class AccountSnapshot extends Model
 {
-    use AppendOnly;
+    /** @use HasFactory<AccountSnapshotFactory> */
+    use AppendOnly, HasFactory;
 
     public const UPDATED_AT = null;
 

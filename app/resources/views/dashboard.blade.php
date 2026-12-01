@@ -10,14 +10,14 @@
 
         <nav class="flex items-center gap-1 self-start overflow-x-auto rounded-xl border border-line bg-surface p-1 sm:self-auto" aria-label="Période">
             @foreach ($periods as $key => $label)
-                <a href="{{ route('dashboard', ['period' => $key]) }}" @if ($period === $key) aria-current="true" @endif
+                <a href="{{ route('dashboard', ['period' => $key]) }}" @if ($period->key === $key) aria-current="true" @endif
                     @class([
                         'whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors duration-150',
-                        'bg-surface-raised text-ink shadow-sm' => $period === $key,
-                        'text-ink-muted hover:text-ink' => $period !== $key,
+                        'bg-surface-raised text-ink shadow-sm' => $period->key === $key,
+                        'text-ink-muted hover:text-ink' => $period->key !== $key,
                     ])>{{ $label }}</a>
             @endforeach
-            <span class="cursor-default whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium text-ink-subtle" title="Disponible avec le module Analytics">Personnalisée</span>
+            <a href="{{ route('analytics.index', ['period' => $period->key]) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium text-ink-muted hover:text-ink">Analytics →</a>
         </nav>
     </div>
 
@@ -55,32 +55,33 @@
     @endif
 
     {{-- Indicateurs --}}
-    @php($noData = $connectedAccountsCount === 0 ? 'Aucune donnée synchronisée' : 'Synchronisation à venir')
+    @php
+        $format = \App\Support\Format::class;
+        $noData = $connectedAccountsCount === 0 ? 'Aucune donnée synchronisée' : 'Pas encore mesuré';
+    @endphp
     <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-        <x-stat-card label="Abonnés" icon="users" :hint="$noData" />
-        <x-stat-card label="Vues" icon="eye" :hint="$noData" />
-        <x-stat-card label="Publications" icon="video" :hint="$noData" />
-        <x-stat-card label="Likes" icon="heart" :hint="$noData" />
-        <x-stat-card label="Commentaires" icon="message" :hint="$noData" />
-        <x-stat-card label="Partages" icon="share" :hint="$noData" />
+        <x-stat-card label="Abonnés" icon="users" :value="$followers['current'] !== null ? $format::number($followers['current']) : null"
+            :hint="$followers['delta'] !== null ? ($followers['delta'] >= 0 ? '+' : '').$format::number($followers['delta']).' sur la période' : $noData" />
+        <x-stat-card label="Vues" icon="eye" :value="$totals['views'] !== null ? $format::number($totals['views']) : null"
+            :change="$format::change($totals['views'], $previousTotals['views'])" :hint="$totals['views'] === null ? $noData : null" />
+        <x-stat-card label="Publications" icon="video" :value="$connectedAccountsCount === 0 ? null : $format::number($totals['publications'])"
+            :change="$format::change($totals['publications'], $previousTotals['publications'])" :hint="$connectedAccountsCount === 0 ? $noData : null" />
+        <x-stat-card label="Likes" icon="heart" :value="$totals['likes'] !== null ? $format::number($totals['likes']) : null"
+            :change="$format::change($totals['likes'], $previousTotals['likes'])" :hint="$totals['likes'] === null ? $noData : null" />
+        <x-stat-card label="Commentaires" icon="message" :value="$totals['comments'] !== null ? $format::number($totals['comments']) : null"
+            :change="$format::change($totals['comments'], $previousTotals['comments'])" :hint="$totals['comments'] === null ? $noData : null" />
+        <x-stat-card label="Partages" icon="share" :value="$totals['shares'] !== null ? $format::number($totals['shares']) : null"
+            :change="$format::change($totals['shares'], $previousTotals['shares'])" :hint="$totals['shares'] === null ? $noData : null" />
     </div>
 
     {{-- Évolutions --}}
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
-        @foreach (['Évolution des abonnés' => 'users', 'Évolution des vues' => 'trending'] as $chartTitle => $chartIcon)
-            <x-card :title="$chartTitle" :icon="$chartIcon">
-                <div class="relative h-56">
-                    <div class="absolute inset-0 flex flex-col justify-between py-2" aria-hidden="true">
-                        @for ($i = 0; $i < 5; $i++)
-                            <div class="border-t border-dashed border-line"></div>
-                        @endfor
-                    </div>
-                    <div class="relative flex h-full items-center justify-center">
-                        <p class="rounded-lg bg-surface px-3 py-1.5 text-[13px] text-ink-subtle">Les courbes apparaîtront après les premières synchronisations</p>
-                    </div>
-                </div>
-            </x-card>
-        @endforeach
+        <x-card title="Évolution des abonnés" icon="users">
+            <x-line-chart :chart="$followersSeries" empty="Les courbes apparaîtront après les premières synchronisations" />
+        </x-card>
+        <x-card title="Évolution des vues" icon="trending">
+            <x-line-chart :chart="$viewsSeries" empty="Les courbes apparaîtront après les premières synchronisations" />
+        </x-card>
     </div>
 
     {{-- Planning & alertes --}}
@@ -127,12 +128,23 @@
     {{-- Publications --}}
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
         <x-card title="Dernières publications" icon="clock">
-            <x-empty-state icon="video" title="Aucune publication"
-                description="Tes publications seront récupérées automatiquement depuis chaque plateforme." />
+            @forelse ($latestPublications as $publication)
+                @include('analytics.partials.publication-row', ['publication' => $publication, 'meta' => $publication->published_at->diffForHumans()])
+            @empty
+                <x-empty-state icon="video" title="Aucune publication"
+                    description="Tes publications seront récupérées automatiquement depuis chaque plateforme." />
+            @endforelse
         </x-card>
         <x-card title="Meilleures vidéos" icon="trophy">
-            <x-empty-state icon="trophy" title="Pas encore de classement"
-                description="Le classement s'appuiera sur les statistiques réelles de la période choisie." />
+            <x-slot:actions>
+                <a href="{{ route('analytics.index', ['period' => $period->key]) }}" class="text-xs font-medium text-accent hover:underline">Classement complet</a>
+            </x-slot:actions>
+            @forelse ($topPublications as $publication)
+                @include('analytics.partials.publication-row', ['publication' => $publication, 'meta' => $period->label()])
+            @empty
+                <x-empty-state icon="trophy" title="Pas encore de classement"
+                    description="Le classement s'appuiera sur les statistiques réelles de la période choisie." />
+            @endforelse
         </x-card>
     </div>
 </x-layouts.app>

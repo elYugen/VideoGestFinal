@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Models\Concerns\AppendOnly;
 use App\Support\Database\MetricColumns;
+use Database\Factories\StatisticSnapshotFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -20,7 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class StatisticSnapshot extends Model
 {
-    use AppendOnly;
+    /** @use HasFactory<StatisticSnapshotFactory> */
+    use AppendOnly, HasFactory;
 
     public const UPDATED_AT = null;
 

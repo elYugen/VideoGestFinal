@@ -6,6 +6,8 @@ use App\Enums\AccountStatus;
 use Database\Factories\SocialAccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +21,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Hidden(['access_token', 'refresh_token'])]
 class SocialAccount extends Model
 {
+    /** Préfixe d'identifiant réservé aux comptes de démonstration. */
+    public const DEMO_PREFIX = 'demo-';
+
     /** @use HasFactory<SocialAccountFactory> */
     use HasFactory;
 
@@ -64,6 +69,22 @@ class SocialAccount extends Model
     }
 
     /** @return array<string, string> */
+    /**
+     * Comptes de démonstration (commande creatoros:demo), jamais mélangés aux comptes réels.
+     *
+     * @param  Builder<SocialAccount>  $query
+     */
+    #[Scope]
+    protected function demo(Builder $query): void
+    {
+        $query->where('external_id', 'like', self::DEMO_PREFIX.'%');
+    }
+
+    public function isDemo(): bool
+    {
+        return str_starts_with($this->external_id, self::DEMO_PREFIX);
+    }
+
     protected function casts(): array
     {
         return [

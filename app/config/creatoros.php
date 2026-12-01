@@ -36,4 +36,24 @@ return [
         'per_page' => 30,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Analytics
+    |--------------------------------------------------------------------------
+    |
+    | Jalons d'âge relevés pour chaque publication (libellé => âge en secondes).
+    | Ils servent à comparer équitablement les vidéos (« vues à 24 h »).
+    |
+    */
+
+    'analytics' => [
+        'milestones' => [
+            '1h' => 3600,
+            '24h' => 86400,
+            '7d' => 604800,
+            '30d' => 2592000,
+        ],
+        'timing_milestone' => '24h',
+    ],
+
 ];

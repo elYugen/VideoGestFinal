@@ -34,7 +34,7 @@
         <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-4">
             <div class="space-y-0.5">
                 <x-nav-link :href="route('dashboard')" icon="home" :active="request()->routeIs('dashboard')">Tableau de bord</x-nav-link>
-                <x-nav-link icon="chart">Analytics</x-nav-link>
+                <x-nav-link :href="route('analytics.index')" icon="chart" :active="request()->routeIs('analytics.*')">Analytics</x-nav-link>
             </div>
 
             <div>
@@ -83,6 +83,12 @@
 
     {{-- Contenu --}}
     <div class="lg:pl-64">
+        @if ($demoMode ?? false)
+            <div class="border-b border-warning/30 bg-warning/10 px-4 py-2.5 text-center text-[13px] text-warning sm:px-6">
+                <strong class="font-semibold">Données de démonstration</strong> — les statistiques affichées sont fictives.
+                Pour les effacer : <code class="rounded bg-black/20 px-1.5 py-0.5 font-mono text-xs">php artisan creatoros:demo --remove</code>
+            </div>
+        @endif
         <main class="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-10">
             {{ $slot }}
         </main>

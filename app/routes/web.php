@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Analytics\AnalyticsController;
+use App\Http\Controllers\Analytics\PublicationAnalyticsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
@@ -26,6 +28,9 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/analytics', AnalyticsController::class)->name('analytics.index');
+    Route::get('/analytics/publications/{publication}', PublicationAnalyticsController::class)->name('analytics.publication');
 
     Route::prefix('comptes')->name('accounts.')->group(function (): void {
         Route::get('/', [SocialAccountController::class, 'index'])->name('index');

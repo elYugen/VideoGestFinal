@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\AccountStatus;
 use App\Enums\PlanningStatus;
+use App\Models\Publication;
 use App\Models\SocialAccount;
 use App\Models\VideoPlatform;
+use App\Services\Analytics\AnalyticsPeriod;
+use App\Services\Analytics\AnalyticsReport;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,21 +18,15 @@ use Illuminate\View\View;
  */
 class DashboardController extends Controller
 {
-    /** @var array<string, string> */
-    public const PERIODS = [
-        '7d' => '7 jours',
-        '30d' => '30 jours',
-        '90d' => '90 jours',
-        '12m' => '12 mois',
-    ];
-
     public function __invoke(Request $request): View
     {
         $requested = $request->query('period');
-        $period = is_string($requested) && array_key_exists($requested, self::PERIODS) ? $requested : '30d';
+        $period = AnalyticsPeriod::preset(is_string($requested) ? $requested : AnalyticsPeriod::DEFAULT);
+        $report = new AnalyticsReport($period);
 
         $upcoming = VideoPlatform::query()
             ->with(['video:id,title', 'platform:id,slug,name'])
+            ->whereHas('video')
             ->where('status', PlanningStatus::Scheduled)
             ->where('scheduled_at', '>=', now())
             ->orderBy('scheduled_at')
@@ -43,10 +40,21 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'period' => $period,
-            'periods' => self::PERIODS,
+            'periods' => AnalyticsPeriod::PRESETS,
             'connectedAccountsCount' => SocialAccount::query()->where('status', '!=', AccountStatus::Disconnected)->count(),
             'upcoming' => $upcoming,
             'accountsNeedingAttention' => $accountsNeedingAttention,
+            'totals' => $report->totals(),
+            'previousTotals' => (new AnalyticsReport($period->previous()))->totals(),
+            'followers' => $report->followers(),
+            'followersSeries' => $report->followersSeries(),
+            'viewsSeries' => $report->viewsSeries(),
+            'latestPublications' => Publication::query()
+                ->with(['statistic', 'account.platform', 'videoPlatform.video:id,title'])
+                ->latest('published_at')
+                ->limit(5)
+                ->get(),
+            'topPublications' => $report->topPublications('views', 5),
         ]);
     }
 }

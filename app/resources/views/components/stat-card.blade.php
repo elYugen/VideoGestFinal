@@ -2,7 +2,7 @@
     Carte statistique. `value` à null = donnée indisponible : on affiche « — » et la raison,
     jamais un zéro inventé.
 --}}
-@props(['label', 'icon', 'value' => null, 'hint' => null])
+@props(['label', 'icon', 'value' => null, 'hint' => null, 'change' => null])
 
 <div {{ $attributes->merge(['class' => 'group rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-line-strong']) }}>
     <div class="flex items-center justify-between">
@@ -18,7 +18,16 @@
         <p class="numeric mt-4 text-3xl font-semibold tracking-tight text-ink">{{ $value }}</p>
     @endif
 
-    @if ($hint)
-        <p class="mt-1.5 text-xs text-ink-subtle">{{ $hint }}</p>
+    @if ($change !== null || $hint)
+        <p class="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-xs text-ink-subtle">
+            @if ($change !== null)
+                <span @class(['numeric font-medium', 'text-success' => $change > 0, 'text-danger' => $change < 0])>
+                    {{ $change > 0 ? '↑' : ($change < 0 ? '↓' : '→') }} {{ \App\Support\Format::number(abs($change), 1) }} %
+                </span>
+            @endif
+            @if ($hint)
+                <span>{{ $hint }}</span>
+            @endif
+        </p>
     @endif
 </div>
