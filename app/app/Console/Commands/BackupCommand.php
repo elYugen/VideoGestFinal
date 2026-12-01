@@ -24,9 +24,8 @@ class BackupCommand extends Command
     {
         $config = config('creatoros.backups');
         $disk = Storage::disk($config['disk']);
-        $disk->makeDirectory($config['directory']);
         $connection = config('database.connections.'.config('database.default'));
-        $file = $config['directory'].'/creatoros-'.now()->format('Y-m-d-His').'.sql.gz';
+        $file = 'creatoros-'.now()->format('Y-m-d-His').'.sql.gz';
 
         try {
             $connection['driver'] === 'sqlite'
@@ -40,7 +39,7 @@ class BackupCommand extends Command
             return self::FAILURE;
         }
 
-        $this->rotate($disk, $config['directory'], $config['keep']);
+        $this->rotate($disk, $config['keep']);
         $this->components->info('Sauvegarde créée : '.$file);
 
         return self::SUCCESS;
@@ -56,7 +55,7 @@ class BackupCommand extends Command
         $result = Process::timeout(1800)
             ->env(['MYSQL_PWD' => (string) $connection['password']])
             ->run([
-                env('CREATOROS_DUMP_BINARY', 'mysqldump'),
+                config('creatoros.backups.dump_binary'),
                 '--host='.$connection['host'],
                 '--port='.$connection['port'],
                 '--user='.$connection['username'],
@@ -92,9 +91,9 @@ class BackupCommand extends Command
         file_put_contents($path, gzencode((string) file_get_contents($source), 6));
     }
 
-    private function rotate(Filesystem $disk, string $directory, int $keep): void
+    private function rotate(Filesystem $disk, int $keep): void
     {
-        collect($disk->files($directory))
+        collect($disk->files())
             ->filter(fn (string $file): bool => str_starts_with(basename($file), 'creatoros-'))
             ->sortDesc()
             ->slice($keep)

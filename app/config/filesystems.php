@@ -50,6 +50,15 @@ return [
             'report' => true,
         ],
 
+        // Sauvegardes de la base (commande creatoros:backup) ; monté sur BACKUPS_HOST_PATH en production.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

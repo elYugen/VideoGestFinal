@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Derrière Nginx (local au conteneur) puis `tailscale serve` (HTTPS) : on fait confiance aux en-têtes
+        // X-Forwarded-* pour générer des URL en https. Aucun port n'est exposé hors de 127.0.0.1.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

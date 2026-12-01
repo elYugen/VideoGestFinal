@@ -156,6 +156,28 @@ class SocialConnectionTest extends TestCase
         Notification::assertSentTo(User::query()->first(), SyncAlert::class, fn (SyncAlert $alert): bool => $alert->kind === 'backup');
     }
 
+    public function test_backup_is_compressed_and_rotated(): void
+    {
+        Storage::fake('backups');
+        config(['creatoros.backups.keep' => 2]);
+        $originalConnection = config('database.default');
+        $database = tempnam(sys_get_temp_dir(), 'creatoros');
+        file_put_contents($database, 'SQLite format 3');
+        config(['database.connections.backup_test' => ['driver' => 'sqlite', 'database' => $database], 'database.default' => 'backup_test']);
+
+        foreach (['2026-11-28', '2026-11-29', '2026-11-30'] as $day) {
+            $this->travelTo(now()->setDateFrom($day));
+            $this->artisan('creatoros:backup')->assertSuccessful();
+        }
+
+        $files = Storage::disk('backups')->files();
+        $this->assertSame(['creatoros-2026-11-29', 'creatoros-2026-11-30'], array_map(fn (string $file): string => substr($file, 0, 20), $files));
+        $this->assertSame('SQLite format 3', gzdecode(Storage::disk('backups')->get($files[1])));
+
+        config(['database.default' => $originalConnection]);
+        @unlink($database);
+    }
+
     public function test_dashboard_shows_unread_alerts_until_read(): void
     {
         $user = User::query()->first();

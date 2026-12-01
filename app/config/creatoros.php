@@ -101,9 +101,10 @@ return [
     ],
 
     'backups' => [
-        'disk' => 'local',
-        'directory' => 'backups',
+        'disk' => 'backups',
         'keep' => (int) env('CREATOROS_BACKUPS_KEEP', 14),
+        // mysqldump en local, mariadb-dump dans l'image de production.
+        'dump_binary' => env('CREATOROS_DUMP_BINARY', 'mysqldump'),
     ],
 
 ];

@@ -1,0 +1,86 @@
+# CreatorOS — production sur le Mac mini (Docker Desktop ou OrbStack).
+# Lancement : ./deploy.sh  (ou : docker compose --env-file ../app/.env up -d --build)
+#
+# Les variables ${...} viennent du .env de production (app/.env) : mots de passe hors de Git.
+# Seul Nginx est publié, et uniquement sur 127.0.0.1 : `tailscale serve` s'occupe du reste.
+
+name: creatoros
+
+x-app: &app
+  build:
+    context: ../app
+    dockerfile: ../deploy/docker/Dockerfile
+    target: app
+    additional_contexts:
+      config: ./docker
+  image: creatoros-app:latest
+  env_file: ../app/.env
+  environment:
+    DB_HOST: mariadb
+    CREATOROS_DUMP_BINARY: mariadb-dump
+  restart: unless-stopped
+  volumes:
+    - storage:/var/www/html/storage
+    # Vidéos : volume Docker par défaut, ou dossier du Mac (disque externe) via LIBRARY_HOST_PATH.
+    - ${LIBRARY_HOST_PATH:-library}:/var/www/html/storage/app/library
+    # Sauvegardes de la base : idem via BACKUPS_HOST_PATH (ex. dossier inclus dans Time Machine).
+    - ${BACKUPS_HOST_PATH:-backups}:/var/www/html/storage/app/backups
+  depends_on:
+    mariadb:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    mem_limit: 384m
+
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=1", "--timeout=600", "--max-time=3600"]
+    mem_limit: 256m
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    mem_limit: 128m
+
+  web:
+    build:
+      context: ../app
+      dockerfile: ../deploy/docker/Dockerfile
+      target: web
+      additional_contexts:
+        config: ./docker
+    image: creatoros-web:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CREATOROS_HTTP_PORT:-8080}:80"
+    volumes:
+      - ${LIBRARY_HOST_PATH:-library}:/var/www/html/storage/app/library:ro
+    depends_on:
+      - app
+    mem_limit: 64m
+
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command: ["--innodb-buffer-pool-size=256M", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:?DB_DATABASE manquant dans app/.env}
+      MARIADB_USER: ${DB_USERNAME:?DB_USERNAME manquant dans app/.env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans app/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manquant dans app/.env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+
+volumes:
+  storage:
+  library:
+  backups:
+  db-data:
