@@ -1,9 +1,11 @@
 import Alpine from 'alpinejs';
 import { scriptMeter } from './ideas';
 import { autosize, videoPicker } from './library';
+import { prompter } from './prompter';
 
 Alpine.data('videoPicker', videoPicker);
 Alpine.data('scriptMeter', scriptMeter);
+Alpine.data('prompter', prompter);
 Alpine.directive('autosize', (el) => autosize(el));
 
 /**

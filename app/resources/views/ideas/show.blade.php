@@ -49,6 +49,7 @@
                     <x-slot:actions>
                         <p class="numeric text-xs text-ink-subtle" title="Estimation à {{ config('creatoros.ideas.words_per_minute') }} mots par minute">
                             {{ trans_choice(':count mot|:count mots', $idea->scriptWordCount()) }} · ≈ {{ \App\Support\Format::duration($idea->estimatedSpeakingSeconds()) }} à l'oral
+                            · <a href="{{ route('shooting.idea', $idea) }}" class="font-medium text-accent hover:underline">Prompteur →</a>
                         </p>
                     </x-slot:actions>
                     <div class="max-h-[640px] overflow-y-auto whitespace-pre-line text-[15px] leading-7 text-ink">{{ $idea->script }}</div>

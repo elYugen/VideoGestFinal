@@ -10,6 +10,9 @@ use App\Http\Controllers\Library\TrashController;
 use App\Http\Controllers\Library\VideoArchiveController;
 use App\Http\Controllers\Library\VideoController;
 use App\Http\Controllers\Library\VideoPlatformController;
+use App\Http\Controllers\Shooting\PrompterController;
+use App\Http\Controllers\Shooting\ShootingController;
+use App\Http\Controllers\Shooting\VideoShotController;
 use App\Http\Controllers\SocialAccountController;
 use App\Http\Controllers\SyncLogController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +50,13 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/{video}/plateformes', [VideoPlatformController::class, 'store'])->name('variants.store');
         Route::put('/plateformes/{variant}', [VideoPlatformController::class, 'update'])->name('variants.update');
         Route::delete('/plateformes/{variant}', [VideoPlatformController::class, 'destroy'])->name('variants.destroy');
+    });
+
+    Route::prefix('tournage')->name('shooting.')->group(function (): void {
+        Route::get('/', ShootingController::class)->name('index');
+        Route::get('/video/{video}', [PrompterController::class, 'video'])->name('video');
+        Route::get('/idee/{idea}', [PrompterController::class, 'idea'])->name('idea');
+        Route::post('/video/{video}/tournee', VideoShotController::class)->name('shot');
     });
 
     Route::post('/idees/{idea}/video', IdeaConversionController::class)->name('ideas.convert');

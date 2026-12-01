@@ -66,6 +66,9 @@
 
             <x-card title="Script" icon="bulb">
                 @if ($video->script)
+                    <x-slot:actions>
+                        <a href="{{ route('shooting.video', $video) }}" class="text-[13px] font-medium text-accent hover:underline">Ouvrir au prompteur →</a>
+                    </x-slot:actions>
                     <div class="max-h-[560px] overflow-y-auto whitespace-pre-line text-[15px] leading-7 text-ink">{{ $video->script }}</div>
                 @else
                     <p class="text-sm text-ink-subtle">Pas encore de script. <a href="{{ route('library.edit', $video) }}" class="text-accent hover:underline">En écrire un</a></p>
