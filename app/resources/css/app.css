@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * CreatorOS — design tokens.
+ * Le thème sombre est le thème par défaut (classe `dark` posée sur <html> avant le rendu).
+ * Toutes les couleurs de l'interface passent par ces tokens sémantiques :
+ * ne pas utiliser de couleurs Tailwind brutes (gray-800…) dans les vues.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --canvas: #f6f6f8;
+    --surface: #ffffff;
+    --surface-raised: #f1f1f4;
+    --line: #e4e4ea;
+    --line-strong: #d2d2da;
+    --ink: #16161d;
+    --ink-muted: #5f5f6d;
+    --ink-subtle: #8e8e9b;
+    --accent: #6d5cff;
+    --accent-ink: #ffffff;
+    --accent-soft: #ecebff;
+    --success: #12a150;
+    --warning: #c27c0e;
+    --danger: #dc2f45;
+}
+
+.dark {
+    --canvas: #09090c;
+    --surface: #111116;
+    --surface-raised: #18181f;
+    --line: #22222b;
+    --line-strong: #2e2e39;
+    --ink: #ededf1;
+    --ink-muted: #9a9aa8;
+    --ink-subtle: #63636f;
+    --accent: #8b7dff;
+    --accent-ink: #0b0b10;
+    --accent-soft: #1e1b3a;
+    --success: #34d17a;
+    --warning: #f2b445;
+    --danger: #ff5c72;
+}
+
+@theme inline {
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-raised: var(--surface-raised);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-ink-subtle: var(--ink-subtle);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-accent-soft: var(--accent-soft);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-danger: var(--danger);
+
+    --color-youtube: #ff0033;
+    --color-tiktok: #25f4ee;
+    --color-instagram: #e1306c;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
+    body {
+        @apply bg-canvas text-ink antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    ::selection {
+        background: var(--accent-soft);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@utility numeric {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
