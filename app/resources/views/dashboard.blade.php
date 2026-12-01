@@ -37,13 +37,18 @@
                         Rien n'est publié depuis CreatorOS : tu gardes la main sur chaque publication.
                     </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    @foreach (\App\Enums\PlatformSlug::cases() as $platform)
-                        <span class="inline-flex items-center gap-2 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm font-medium text-ink">
-                            <x-platform-dot :slug="$platform" />
-                            {{ $platform->label() }}
-                        </span>
-                    @endforeach
+                <div class="flex flex-col gap-3 sm:items-start lg:items-end">
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (\App\Enums\PlatformSlug::cases() as $platform)
+                            <span class="inline-flex items-center gap-2 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm font-medium text-ink">
+                                <x-platform-dot :slug="$platform" />
+                                {{ $platform->label() }}
+                            </span>
+                        @endforeach
+                    </div>
+                    <a href="{{ route('accounts.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:brightness-110">
+                        <x-icon name="link" class="size-4" /> Gérer les comptes
+                    </a>
                 </div>
             </div>
         </section>
@@ -102,8 +107,20 @@
         </x-card>
 
         <x-card title="Alertes de synchronisation" icon="alert" class="lg:col-span-2">
-            <x-empty-state icon="check" title="Aucune alerte"
-                description="Jetons expirés, permissions manquantes ou erreurs d'API seront signalés ici." />
+            @forelse ($accountsNeedingAttention as $account)
+                <a href="{{ route('accounts.index') }}" class="flex items-center gap-3 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning">
+                        <x-icon name="alert" class="size-4" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-medium text-ink">{{ $account->platform->name }} · {{ $account->display_name ?? $account->username }}</p>
+                        <p class="text-xs text-ink-muted">{{ $account->status->label() }}</p>
+                    </div>
+                </a>
+            @empty
+                <x-empty-state icon="check" title="Aucune alerte"
+                    description="Jetons expirés, permissions manquantes ou erreurs d'API seront signalés ici." />
+            @endforelse
         </x-card>
     </div>
 

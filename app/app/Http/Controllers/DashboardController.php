@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountStatus;
 use App\Enums\PlanningStatus;
 use App\Models\SocialAccount;
 use App\Models\VideoPlatform;
@@ -35,11 +36,17 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $accountsNeedingAttention = SocialAccount::query()
+            ->with('platform')
+            ->whereIn('status', array_values(array_filter(AccountStatus::cases(), fn (AccountStatus $status): bool => $status->needsAttention())))
+            ->get();
+
         return view('dashboard', [
             'period' => $period,
             'periods' => self::PERIODS,
-            'connectedAccountsCount' => SocialAccount::query()->count(),
+            'connectedAccountsCount' => SocialAccount::query()->where('status', '!=', AccountStatus::Disconnected)->count(),
             'upcoming' => $upcoming,
+            'accountsNeedingAttention' => $accountsNeedingAttention,
         ]);
     }
 }

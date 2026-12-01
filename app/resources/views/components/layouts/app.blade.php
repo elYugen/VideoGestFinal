@@ -49,7 +49,7 @@
             <div>
                 <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Réseaux</p>
                 <div class="space-y-0.5">
-                    <x-nav-link icon="link">Comptes connectés</x-nav-link>
+                    <x-nav-link :href="route('accounts.index')" icon="link" :active="request()->routeIs('accounts.*')">Comptes connectés</x-nav-link>
                 </div>
             </div>
         </nav>

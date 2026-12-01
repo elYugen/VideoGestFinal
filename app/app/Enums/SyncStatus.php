@@ -18,4 +18,15 @@ enum SyncStatus: string
             self::Failed => 'Échec',
         };
     }
+
+    /** Ton visuel du badge : accent, success, warning ou danger. */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Running => 'accent',
+            self::Success => 'success',
+            self::Partial => 'warning',
+            self::Failed => 'danger',
+        };
+    }
 }

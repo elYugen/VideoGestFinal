@@ -20,4 +20,21 @@ enum AccountStatus: string
             self::Disconnected => 'Déconnecté',
         };
     }
+
+    /** Ton visuel du badge : success, warning, danger ou neutral. */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Connected => 'success',
+            self::TokenExpired, self::PermissionMissing => 'warning',
+            self::Error => 'danger',
+            self::Disconnected => 'neutral',
+        };
+    }
+
+    /** Statuts qui demandent une action de ma part (alertes du tableau de bord). */
+    public function needsAttention(): bool
+    {
+        return in_array($this, [self::TokenExpired, self::PermissionMissing, self::Error], true);
+    }
 }
