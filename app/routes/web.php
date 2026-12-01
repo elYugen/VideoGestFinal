@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Ideas\ContentIdeaController;
 use App\Http\Controllers\Ideas\IdeaConversionController;
@@ -50,6 +51,13 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/{video}/plateformes', [VideoPlatformController::class, 'store'])->name('variants.store');
         Route::put('/plateformes/{variant}', [VideoPlatformController::class, 'update'])->name('variants.update');
         Route::delete('/plateformes/{variant}', [VideoPlatformController::class, 'destroy'])->name('variants.destroy');
+    });
+
+    Route::prefix('calendrier')->name('calendar.')->group(function (): void {
+        Route::get('/', [CalendarController::class, 'index'])->name('index');
+        Route::get('/evenements', [CalendarController::class, 'events'])->name('events');
+        Route::post('/evenements', [CalendarController::class, 'store'])->name('store');
+        Route::patch('/evenements/{variant}', [CalendarController::class, 'reschedule'])->name('reschedule');
     });
 
     Route::prefix('tournage')->name('shooting.')->group(function (): void {

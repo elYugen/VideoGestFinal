@@ -43,7 +43,7 @@
                     <x-nav-link :href="route('ideas.index')" icon="bulb" :active="request()->routeIs('ideas.*')">Idées & scripts</x-nav-link>
                     <x-nav-link :href="route('library.index')" icon="film" :active="request()->routeIs('library.*')">Bibliothèque</x-nav-link>
                     <x-nav-link :href="route('shooting.index')" icon="video" :active="request()->routeIs('shooting.*')">Tournage</x-nav-link>
-                    <x-nav-link icon="calendar">Calendrier</x-nav-link>
+                    <x-nav-link :href="route('calendar.index')" icon="calendar" :active="request()->routeIs('calendar.*')">Calendrier</x-nav-link>
                 </div>
             </div>
 

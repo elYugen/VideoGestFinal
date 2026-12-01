@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { editorialCalendar } from './calendar';
 import { scriptMeter } from './ideas';
 import { autosize, videoPicker } from './library';
 import { prompter } from './prompter';
@@ -6,6 +7,7 @@ import { prompter } from './prompter';
 Alpine.data('videoPicker', videoPicker);
 Alpine.data('scriptMeter', scriptMeter);
 Alpine.data('prompter', prompter);
+Alpine.data('editorialCalendar', editorialCalendar);
 Alpine.directive('autosize', (el) => autosize(el));
 
 /**
