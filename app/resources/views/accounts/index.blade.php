@@ -66,10 +66,21 @@
                         </dl>
 
                         <div class="mt-4 flex flex-wrap gap-2">
-                            <button type="button" disabled title="Disponible avec le connecteur {{ $platform->name }}"
-                                class="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink-subtle">
-                                Synchroniser
-                            </button>
+                            @if ($account->isDemo())
+                                <span class="inline-flex items-center rounded-lg border border-warning/30 px-3 py-1.5 text-[13px] font-medium text-warning">Compte de démonstration</span>
+                            @elseif ($account->access_token)
+                                <form method="POST" action="{{ route('accounts.sync', $account) }}">
+                                    @csrf
+                                    <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-line-strong">
+                                        Synchroniser
+                                    </button>
+                                </form>
+                            @endif
+                            @if ($account->status->needsAttention() || $account->status === \App\Enums\AccountStatus::Disconnected)
+                                <a href="{{ route('accounts.connect', $slug) }}" class="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink hover:brightness-110">
+                                    Reconnecter
+                                </a>
+                            @endif
                             @if ($account->status !== \App\Enums\AccountStatus::Disconnected)
                                 <form method="POST" action="{{ route('accounts.disconnect', $account) }}"
                                     x-data @submit="if (! confirm('Déconnecter ce compte ? Les jetons seront supprimés, l\'historique conservé.')) $event.preventDefault()">
@@ -96,10 +107,17 @@
                             </ul>
                         @endif
 
-                        <button type="button" disabled title="Le connecteur {{ $platform->name }} arrive en Phase 4"
-                            class="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-[13px] font-medium text-ink-subtle">
-                            <x-icon name="link" class="size-4" /> Connecter {{ $platform->name }} — bientôt
-                        </button>
+                        @if ($slug->isConfigured())
+                            <a href="{{ route('accounts.connect', $slug) }}"
+                                class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-accent-ink transition hover:brightness-110">
+                                <x-icon name="link" class="size-4" /> Connecter {{ $platform->name }}
+                            </a>
+                        @else
+                            <button type="button" disabled
+                                class="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-[13px] font-medium text-ink-subtle">
+                                <x-icon name="link" class="size-4" /> Connecter {{ $platform->name }}
+                            </button>
+                        @endif
                     @endif
                 </div>
 
@@ -114,6 +132,8 @@
                             </li>
                         @endforeach
                     </ul>
+                    <p class="mt-3 text-[11px] text-ink-subtle">URI de redirection à déclarer dans la console développeur :</p>
+                    <code class="mt-1 block break-all rounded-lg bg-surface-raised px-2 py-1.5 text-[11px] text-ink-muted">{{ config("services.{$slug->value}.redirect") ?: route('accounts.callback', $slug) }}</code>
                 </div>
 
                 {{-- Données disponibles --}}

@@ -108,6 +108,26 @@
         </x-card>
 
         <x-card title="Alertes de synchronisation" icon="alert" class="lg:col-span-2">
+            @if ($alerts->isNotEmpty())
+                <x-slot:actions>
+                    <form method="POST" action="{{ route('alerts.read') }}">
+                        @csrf
+                        <button type="submit" class="text-xs font-medium text-accent hover:underline">Tout marquer comme lu</button>
+                    </form>
+                </x-slot:actions>
+                @foreach ($alerts as $alert)
+                    <div class="flex items-start gap-3 border-b border-line py-3 first:pt-0">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-danger/10 text-danger">
+                            <x-icon name="alert" class="size-4" />
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-ink">{{ $alert->data['title'] ?? 'Alerte' }}</p>
+                            <p class="line-clamp-2 text-xs text-ink-muted">{{ $alert->data['message'] ?? '' }}</p>
+                            <p class="mt-0.5 text-[11px] text-ink-subtle">{{ $alert->created_at->diffForHumans() }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
             @forelse ($accountsNeedingAttention as $account)
                 <a href="{{ route('accounts.index') }}" class="flex items-center gap-3 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
                     <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning">
@@ -119,8 +139,10 @@
                     </div>
                 </a>
             @empty
-                <x-empty-state icon="check" title="Aucune alerte"
-                    description="Jetons expirés, permissions manquantes ou erreurs d'API seront signalés ici." />
+                @if ($alerts->isEmpty())
+                    <x-empty-state icon="check" title="Aucune alerte"
+                        description="Jetons expirés, permissions manquantes ou erreurs d'API seront signalés ici." />
+                @endif
             @endforelse
         </x-card>
     </div>

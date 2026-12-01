@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AlertReadController;
 use App\Http\Controllers\Analytics\AnalyticsController;
 use App\Http\Controllers\Analytics\PublicationAnalyticsController;
+use App\Http\Controllers\Analytics\PublicationLinkController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Shooting\PrompterController;
 use App\Http\Controllers\Shooting\ShootingController;
 use App\Http\Controllers\Shooting\VideoShotController;
 use App\Http\Controllers\SocialAccountController;
+use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\SyncLogController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,14 +31,19 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::post('/alertes/lues', AlertReadController::class)->name('alerts.read');
 
     Route::get('/analytics', AnalyticsController::class)->name('analytics.index');
     Route::get('/analytics/publications/{publication}', PublicationAnalyticsController::class)->name('analytics.publication');
+    Route::post('/analytics/publications/{publication}/lien', PublicationLinkController::class)->name('analytics.publication.link');
 
     Route::prefix('comptes')->name('accounts.')->group(function (): void {
         Route::get('/', [SocialAccountController::class, 'index'])->name('index');
         Route::get('/historique', [SyncLogController::class, 'index'])->name('sync-logs');
         Route::post('/{account}/deconnexion', [SocialAccountController::class, 'disconnect'])->name('disconnect');
+        Route::post('/{account}/synchronisation', [SocialAccountController::class, 'sync'])->middleware('throttle:6,1')->name('sync');
+        Route::get('/{platform}/connexion', [SocialAuthController::class, 'redirect'])->name('connect');
+        Route::get('/{platform}/retour', [SocialAuthController::class, 'callback'])->name('callback');
     });
 
     Route::prefix('bibliotheque')->name('library.')->group(function (): void {

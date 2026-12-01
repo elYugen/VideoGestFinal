@@ -28,6 +28,22 @@
         </div>
     </div>
 
+    <x-flash class="mt-6" />
+
+    <form method="POST" action="{{ route('analytics.publication.link', $publication) }}" x-data @change="$el.requestSubmit()"
+        class="mt-6 flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+        @csrf
+        <label for="video_platform_id" class="shrink-0 text-[13px] font-medium text-ink-muted">Vidéo de la bibliothèque</label>
+        <select id="video_platform_id" name="video_platform_id" class="field-control sm:max-w-md">
+            <option value="">Non reliée</option>
+            @foreach ($linkableVariants as $variant)
+                <option value="{{ $variant->id }}" @selected($publication->video_platform_id === $variant->id)>{{ $variant->video->title }} · {{ $variant->status->label() }}</option>
+            @endforeach
+        </select>
+        @error('video_platform_id') <p class="text-[13px] text-danger">{{ $message }}</p> @enderror
+        <noscript><button type="submit" class="btn-secondary">Relier</button></noscript>
+    </form>
+
     <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <x-stat-card label="Vues" icon="eye" :value="$statistic?->views !== null ? $format::number($statistic->views) : null" />
         <x-stat-card label="Likes" icon="heart" :value="$statistic?->likes !== null ? $format::number($statistic->likes) : null" />

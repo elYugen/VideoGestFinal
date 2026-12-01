@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +17,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[WithoutTimestamps]
 class ApiRawPayload extends Model
 {
+    use MassPrunable;
+
+    /**
+     * Réponses brutes conservées pour le diagnostic, purgées après le délai configuré (model:prune).
+     *
+     * @return Builder<ApiRawPayload>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('fetched_at', '<', now()->subDays(config('creatoros.sync.raw_payload_retention_days')));
+    }
+
     /** @return BelongsTo<SyncLog, $this> */
     public function syncLog(): BelongsTo
     {

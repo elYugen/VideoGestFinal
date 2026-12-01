@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Analytics;
 use App\Http\Controllers\Controller;
 use App\Models\Publication;
 use App\Models\StatisticSnapshot;
+use App\Models\VideoPlatform;
 use Illuminate\View\View;
 
 /**
@@ -29,6 +30,13 @@ class PublicationAnalyticsController extends Controller
 
         return view('analytics.publication', [
             'publication' => $publication,
+            'linkableVariants' => VideoPlatform::query()
+                ->with('video:id,title')
+                ->whereHas('video')
+                ->where('social_platform_id', $publication->account->social_platform_id)
+                ->where(fn ($query) => $query->whereDoesntHave('publication')->orWhere('id', $publication->video_platform_id))
+                ->latest('updated_at')
+                ->get(),
             'milestones' => $milestones,
             'chart' => [
                 'labels' => $points->pluck('x')->all(),

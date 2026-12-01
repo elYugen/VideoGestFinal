@@ -5,10 +5,9 @@ namespace App\Support;
 use App\Enums\PlatformSlug;
 
 /**
- * Ce que chaque API officielle permet d'obtenir, d'après l'étude technique (docs/phase-1-etude-technique.md).
- *
- * Ces informations sont théoriques : elles seront confirmées par la documentation officielle au moment
- * d'écrire chaque connecteur, puis par les permissions réellement accordées lors de la connexion.
+ * Ce que chaque API officielle permet d'obtenir, d'après l'étude technique (docs/phase-1-etude-technique.md),
+ * revue avec la documentation officielle lors de l'écriture des connecteurs (décembre 2026).
+ * Les permissions réellement accordées à la connexion restent déterminantes.
  * Disponibilité : `yes` (fournie), `partial` (sous conditions), `no` (jamais fournie par l'API).
  */
 final class PlatformCatalog
@@ -26,6 +25,7 @@ final class PlatformCatalog
             PlatformSlug::TikTok => [
                 'Application TikTok for Developers avec Login Kit (mode Sandbox suffisant pour un usage personnel).',
                 'Seules les statistiques publiques sont accessibles avec un compte personnel.',
+                'Jeton renouvelé automatiquement ; reconnexion manuelle au plus tard tous les 180 jours.',
             ],
             PlatformSlug::Instagram => [
                 'Compte Instagram Créateur ou Professionnel obligatoire : un compte personnel n\'a aucun accès API.',

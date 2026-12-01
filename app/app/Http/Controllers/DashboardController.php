@@ -44,6 +44,7 @@ class DashboardController extends Controller
             'connectedAccountsCount' => SocialAccount::query()->where('status', '!=', AccountStatus::Disconnected)->count(),
             'upcoming' => $upcoming,
             'accountsNeedingAttention' => $accountsNeedingAttention,
+            'alerts' => $request->user()->unreadNotifications()->limit(10)->get(),
             'totals' => $report->totals(),
             'previousTotals' => (new AnalyticsReport($period->previous()))->totals(),
             'followers' => $report->followers(),
